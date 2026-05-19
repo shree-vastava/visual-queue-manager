@@ -6,6 +6,7 @@ class Settings(BaseSettings):
     APP_NAME: str = "Visual Queue Manager"
     APP_VERSION: str = "1.0.0"
     DEBUG: bool = True
+    DEBUG: bool = True
 
     # Database
     DATABASE_URL: str = "sqlite:///./queue_manager.db"
@@ -22,8 +23,12 @@ class Settings(BaseSettings):
 
     # AI Configuration
     GEMINI_API_KEY: str = ""
-    GEMINI_MODEL: str = "gemini-2.0-flash"
+    GEMINI_MODEL: str = "gemini-2.5-flash"
     GEMINI_BASE_URL: str = "https://generativelanguage.googleapis.com/v1beta"
+    # Gemini prediction
+    GEMINI_PREDICTION_ENABLED: bool = True
+    GEMINI_PREDICTION_TIMEOUT: float = 3.0  # seconds
+    GEMINI_PREDICTION_CACHE_TTL: int = 30  # seconds
 
     class Config:
         env_file = ".env"

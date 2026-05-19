@@ -4,6 +4,7 @@ from sqlalchemy.orm import Session
 
 from app.models import Token, TokenStatus, Counter, CounterStatus, ServingLog
 from app.core.config import settings
+from app.services.gemini_predictor import gemini_predict_wait_time
 
 
 def predict_wait_time(db: Session, token: Token, position: int) -> float:
@@ -34,8 +35,14 @@ def predict_wait_time(db: Session, token: Token, position: int) -> float:
     momentum_factor = _get_momentum_factor(db, token)
 
     estimated = base_estimate * peak_factor * momentum_factor
+    algo_result = round(max(estimated, 1.0), 1)
 
-    return round(max(estimated, 1.0), 1)
+    # Try Gemini first, fall back to algorithmic
+    gemini_result = gemini_predict_wait_time(db, token, position, algo_result)
+    if gemini_result is not None:
+        return gemini_result
+
+    return algo_result
 
 
 def _get_avg_service_time(db: Session, token: Token) -> float:
